@@ -74,9 +74,13 @@ Use **JADX-GUI** to browse the original APK and locate the following Java classe
 
 These are the classes you’ll modify and rebuild.
 
+NOTE: included in current project
+
 ---
 
 ## 4️⃣ Create a Temporary Android Project
+
+NOTE: This is the current repository. Not needed if you just do a check out. Adjusted classes are included inside this project.
 
 1. Create a new Android application project.
 2. Add **Cordova** as a **transitive dependency** using the `compileOnly` directive in your `build.gradle`:
