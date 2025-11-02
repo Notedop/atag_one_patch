@@ -1,12 +1,29 @@
-# 🧩 Rebuilding and Patching the Atag One APK
+# 🧩 Overview - Rebuilding and Patching the Atag One APK
 
 This document describes the step-by-step process for **extracting**, **modifying**, and **rebuilding** the **Atag One** Android APK, including replacing specific classes (`UdpReceive`, `UdpSwitcher`, and `GetSSID`).
+
+This guide documents the process of modifying and rebuilding the Atag One Android app to restore compatibility with modern Android versions.
+The official Atag One app no longer functions correctly on recent Android releases due to changes in network permissions and stricter background operation policies. Specifically, the app fails to properly receive UDP multicast packets — which are essential for device discovery and communication — because it does not acquire the necessary Wi-Fi multicast lock or release it properly when no longer needed.
+
+To resolve this, we decompile the APK, modify several internal classes (UdpReceive, UdpSwitcher, and GetSSID), and reinsert them into the original app.
+The purpose of this project is not to rebuild or run the app from scratch, but rather to use a minimal Android project setup with Cordova as a compile environment to generate updated .class files. These are then converted to smali code and used to replace the original ones in the APK before repackaging and signing it for installation.
+
+The workflow includes:
+
+* Apktool for decompiling and rebuilding the APK.
+* Jadx-GUI to inspect the original Java code.
+* Android Studio / D8 / Baksmali to recompile modified classes to .dex and smali.
+* ADB to extract, uninstall, and reinstall the app on a device.
+* Apksigner to sign the modified APK for deployment.
+
+This process provides a way to patch and restore functionality to legacy apps that are no longer maintained, without access to their original source code.
 
 ---
 
 ## 0️⃣ Download the Original APK from Your Device
 
 Before modifying the app, pull the currently installed version from your device using ADB.
+You may want to upgrade to the latest version from the Play Store first.
 
 1. Find the package path:
    ```bash
@@ -160,7 +177,7 @@ apktool b atag-one-src -o atag-one-multicast.apk
 Use Android’s `apksigner` to sign your rebuilt APK (using the debug keystore in this example):
 
 ```bash
-"C:\Users\raoul\AppData\Local\Android\Sdk\build-tools\36.1.0\apksigner" sign --ks "%USERPROFILE%\.android\debug.keystore" ^
+"apksigner sign --ks "%USERPROFILE%\.android\debug.keystore" ^
   --ks-key-alias androiddebugkey ^
   --ks-pass pass:android ^
   --key-pass pass:android ^
@@ -203,3 +220,10 @@ adb install -r atag-one-signed.apk
 
 **🎉 Final Result:**  
 You now have a rebuilt, signed, and installed **`atag-one-signed.apk`** with your modified Cordova plugin classes successfully integrated.
+
+##  Known issues
+
+- Repackaging the APK currently causes some issues with the UI of the app. For example, the UI elements seem slightly larget than usual. 
+
+
+
